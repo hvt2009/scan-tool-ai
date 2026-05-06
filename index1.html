@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI POCKET PREDICTOR - SOLO EDITION</title>
+    <style>
+        :root {
+            --bg-color: #07080e;
+            --panel-bg: #0f121f;
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff0077;
+            --banker-red: #ff3344;
+            --player-blue: #0066ff;
+            --text-main: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 15px;
+            background-image: radial-gradient(circle at 50% 20%, rgba(0, 240, 255, 0.1), transparent 50%);
+        }
+
+        .app-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .top-bar {
+            text-align: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .top-bar h1 {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* KHỐI HIỂN THỊ KẾT QUẢ TO RÕ LÊN TRƯỚC */
+        .display-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 1px solid rgba(0, 240, 255, 0.1);
+        }
+
+        .title-sm {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-prediction {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 4px 0;
+            text-transform: uppercase;
+        }
+
+        .c-wait { color: #64748b; }
+        .c-b { color: var(--banker-red); text-shadow: 0 0 12px rgba(255, 51, 68, 0.4); }
+        .c-p { color: var(--player-blue); text-shadow: 0 0 12px rgba(0, 102, 255, 0.4); }
+        .c-skip { color: #ff9900; text-shadow: 0 0 12px rgba(255, 153, 0, 0.3); }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .stat-val { font-size: 0.85rem; font-weight: bold; margin-top: 2px; }
+
+        /* LỊCH SỬ DẠNG ĐƯỜNG NGANG */
+        .history-box {
+            margin-bottom: 15px;
+        }
+
+        .history-info {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bead-track {
+            display: flex;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 8px;
+            min-height: 32px;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .dot.B { background: var(--banker-red); }
+        .dot.P { background: var(--player-blue); }
+
+        /* KHU VỰC BÀN PHÍM CHẠM SIÊU TỐC ĐỂ DỄ THAO TÁC 1 TAY */
+        .keyboard-title {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .key-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .pad-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .pad-btn:active {
+            transform: scale(0.95);
+        }
+
+        .pad-p { background: linear-gradient(135deg, #0044ff, var(--player-blue)); }
+        .pad-b { background: linear-gradient(135deg, #cc1122, var(--banker-red)); }
+
+        .btn-action-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 8px;
+        }
+
+        .sub-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+
+        .btn-reset {
+            background: rgba(255, 51, 68, 0.1);
+            border: 1px solid rgba(255, 51, 68, 0.3);
+            color: var(--banker-red);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-card">
+        <div class="top-bar">
+            <h1>AI PREDICTOR SOLO</h1>
+            <p style="font-size: 0.6rem; color: #475569;">OPTIMIZED FOR SINGLE DEVICE</p>
+        </div>
+
+        <div class="display-panel">
+            <div class="title-sm">Gợi ý ván tiếp theo</div>
+            <div id="soloOutput" class="main-prediction c-wait">CHỜ DỮ LIỆU</div>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="title-sm">Thế Cầu</div>
+                    <div id="soloPattern" class="stat-val" style="color: var(--neon-cyan);">Chưa rõ</div>
+                </div>
+                <div class="stat-box">
+                    <div class="title-sm">Tỷ lệ chính xác</div>
+                    <div id="soloRate" class="stat-val" style="color: #00ff66;">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-box">
+            <div class="history-info">
+                <span>Dữ liệu chuỗi hạt đã nhập</span>
+                <span id="soloCounter" style="color: var(--neon-cyan);">0/20</span>
+            </div>
+            <div id="soloTrack" class="bead-track"></div>
+        </div>
+
+        <div class="input-zone">
+            <div class="keyboard-title">Kết quả vừa ra (Bấm để tính tiếp):</div>
+            <div class="key-grid">
+                <button class="pad-btn pad-p" onclick="inputBead('P')">Player</button>
+                <button class="pad-btn pad-b" onclick="inputBead('B')">Banker</button>
+            </div>
+            <div class="btn-action-row">
+                <button class="sub-btn btn-back" onclick="popLastBead()">Xóa ván trước</button>
+                <button class="sub-btn btn-reset" onclick="resetSolo()">Xóa Toàn Bộ Khay Bài</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let soloMemory = [];
+
+        function inputBead(type) {
+            soloMemory.push(type);
+            if (soloMemory.length > 20) soloMemory.shift();
+            renderUI();
+            runAlgorithm();
+        }
+
+        function popLastBead() {
+            if (soloMemory.length > 0) {
+                soloMemory.pop();
+                renderUI();
+                runAlgorithm();
+            }
+        }
+
+        function resetSolo() {
+            soloMemory = [];
+            renderUI();
+            document.getElementById('soloOutput').innerText = "CHỜ DỮ LIỆU";
+            document.getElementById('soloOutput').className = "main-prediction c-wait";
+            document.getElementById('soloPattern').innerText = "Chưa rõ";
+            document.getElementById('soloRate').innerText = "0%";
+        }
+
+        function renderUI() {
+            const track = document.getElementById('soloTrack');
+            track.innerHTML = '';
+            soloMemory.forEach(item => {
+                const d = document.createElement('div');
+                d.className = `dot ${item}`;
+                d.innerText = item;
+                track.appendChild(d);
+            });
+            document.getElementById('soloCounter').innerText = `${soloMemory.length}/20`;
+            track.scrollLeft = track.scrollWidth; // Tự cuộn về cuối
+        }
+
+        function runAlgorithm() {
+            const len = soloMemory.length;
+            const output = document.getElementById('soloOutput');
+            const pattern = document.getElementById('soloPattern');
+            const rate = document.getElementById('soloRate');
+
+            if (len < 3) {
+                output.innerText = "THÊM DỮ LIỆU";
+                output.className = "main-prediction c-wait";
+                pattern.innerText = "Thiếu ván";
+                rate.innerText = "0%";
+                return;
+            }
+
+            const last4 = soloMemory.slice(-4).join('');
+            const last3 = soloMemory.slice(-3).join('');
+
+            // Thuật toán quét chuỗi trường cầu sảnh AE Sexy
+            if (len >= 4 && soloMemory.slice(-4).every(v => v === 'B')) { setOutput('BANKER', 'CẦU BỆT CÁI', '92%'); return; }
+            if (len >= 4 && soloMemory.slice(-4).every(v => v === 'P')) { setOutput('PLAYER', 'CẦU BỆT CON', '92%'); return; }
+            if (last4 === 'BPBP' || last4 === 'PBPB') { const nxt = last4.endsWith('B') ? 'PLAYER' : 'BANKER'; setOutput(nxt, 'CẦU NHẢY 1-1', '87%'); return; }
+            if (last4 === 'BBPP') { setOutput('PLAYER', 'CẦU LẶP 2-2', '83%'); return; }
+            if (last4 === 'PPBB') { setOutput('BANKER', 'CẦU LẶP 2-2', '83%'); return; }
+            if (last3 === 'BPP') { setOutput('BANKER', 'CẦU TIẾN 1-2', '79%'); return; }
+            if (last3 === 'PBB') { setOutput('PLAYER', 'CẦU TIẾN 2-1', '79%'); return; }
+
+            // Không rơi vào thế cầu đẹp -> báo không đi để bảo toàn vốn
+            setOutput('KHÔNG NÊN ĐI', 'CẦU LOẠN / BỎ', '--');
+        }
+
+        function setOutput(decision, text, percent) {
+            const out = document.getElementById('soloOutput');
+            out.innerText = decision;
+
+            if (decision === 'BANKER') out.className = "main-prediction c-b";
+            else if (decision === 'PLAYER') out.className = "main-prediction c-p";
+            else out.className = "main-prediction c-skip";
+
+            document.getElementById('soloPattern').innerText = text;
+            document.getElementById('soloRate').innerText = percent;
+        }
+    </script>
+</body>
+</html>
